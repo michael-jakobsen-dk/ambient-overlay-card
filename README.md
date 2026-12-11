@@ -524,7 +524,8 @@ Added in this fork: two Lovelace cards that put your dashboard into a calm, cosy
 
 * 🦌🧝🧑‍🎄⛄🍪👼 **Christmas figures** (reindeer, elf, nisse, snowman, gingerbread man, angel) that stroll, glide or float past every few minutes. They are slow and soft on purpose
 * 🎁 **Hopping presents**: now and then a small group of wrapped parcels (2 up to `max_presents`) hops across the bottom of the screen
-* ❄️ **Snow**, 🎅 **Santa's sleigh** and a 🌙 **night sky** with shooting stars (from Ambient Overlay Card)
+* ❄️ **Snow**: soft falling flakes and a snow bank that slowly builds along the bottom edge (drawn by `christmas-card` itself). The ground figures walk on top of it
+* 🎅 **Santa's sleigh** and a 🌙 **night sky** with shooting stars (from Ambient Overlay Card)
 
 ![The Christmas figures](https://raw.githubusercontent.com/michael-jakobsen-dk/ambient-overlay-card/main/images/christmas-figures.png)
 
@@ -534,7 +535,7 @@ Added in this fork: two Lovelace cards that put your dashboard into a calm, cosy
 type: custom:christmas-card
 ```
 
-That one line gives you everything: the Christmas figures and presents, plus snow, Santa's sleigh and the night sky from Ambient Overlay Card. When Christmas is over, delete the card.
+That one line gives you everything: the Christmas figures and presents, plus snow, and Santa's sleigh and the night sky from Ambient Overlay Card. When Christmas is over, delete the card.
 
 Every part is on by default. Set a part to `false` to turn it off, or give it an object to change its options. The options are the same as on the individual cards described below.
 
@@ -544,7 +545,9 @@ figures:
   min_interval: 180
   figures: [reindeer, elf, snowman, presents]
 snow:
-  count_preset: medium
+  flakes: 60
+  max_height: 12
+  build_minutes: 20
 santa: false
 shovel: false
 ```
@@ -552,25 +555,37 @@ shovel: false
 | Part | Runs | Default options |
 |---|---|---|
 | `figures` | `christmas-figures-card` | the card's own defaults |
-| `snow` | `ambient-overlay-card` with `event: snow` | `count_preset: low`, `opacity_preset: medium` |
+| `snow` | `christmas-card` itself (no other card needed) | `flakes: 45`, `max_height: 10`, `build_minutes: 30` |
 | `santa` | `ambient-overlay-card` with `event: santa` | `count_preset: low`, `opacity_preset: medium` |
 | `night_sky` | `ambient-overlay-card` with `event: night_sky` | `count_preset: low`, `opacity_preset: low` |
 
-The `event` of the three Ambient Overlay Card parts is fixed; all their other options can be changed. `christmas-card` needs the other two cards loaded as resources (see [Installing the Christmas add-ons](#installing-the-christmas-add-ons)). If one is missing, that part is skipped and a warning is logged in the browser console.
+The `event` of the two Ambient Overlay Card parts (`santa`, `night_sky`) is fixed; all their other options can be changed. `christmas-card` needs `christmas-figures-card` and `ambient-overlay-card` loaded as resources (see [Installing the Christmas add-ons](#installing-the-christmas-add-ons)). If one is missing, the parts that need it are skipped and a warning is logged in the browser console. The snow works without either.
 
-> 💡 **About the snow:** the `snow` effect builds up a white layer along the bottom edge. It grows a little every 15 seconds and reaches its full height (18% of the screen height) after about 25 minutes. On a dashboard with controls at the bottom, that layer can cover them (clicks still go through). The Christmas figures are drawn in front of the snow, so they never get buried in it.
+### ❄️ The snow
+
+`christmas-card` draws the snow itself, on a layer in front of the dashboard. Everything is pure CSS animation, so it is cheap enough to run all day on a wall tablet. `snow: false` turns it off.
+
+* **Falling flakes:** soft round white flakes of different sizes, some slightly blurred, drifting slowly down with a gentle sideways sway.
+* **Snow bank:** a layered, hilly snow bank along the bottom edge, with bright white tops and blue-grey shading in the hollows. Its shape is random on every page load. It grows smoothly from nothing to its full height. It is opaque, so it also shows on a light theme.
+* **Figures walk on the snow:** the ground figures of `christmas-figures-card` stand on the top of the bank as it grows. The bank height is published as the CSS variable `--christmas-snow-height` on the page, which the figures card reads. Without `christmas-card`, the variable is not set and the figures walk along the screen edge.
+
+| `snow` option | Default | Description |
+|---|---|---|
+| `flakes` | `45` | Number of falling flakes. |
+| `max_height` | `10` | Full height of the snow bank, in % of the screen height. |
+| `build_minutes` | `30` | Minutes the bank takes to grow from nothing to full height. |
+
+> 💡 On a dashboard with controls at the bottom, the bank can cover them. It uses `pointer-events: none`, so taps still go through. Lower `max_height` if it is in the way.
 
 ### 🪏 The snow shovel
 
-Once some snow has settled, a round shovel button appears in the bottom-right corner. Tap it to clear the snow layer. The snow keeps falling, and the layer starts building up again from nothing. The button hides itself while there is nothing to clear.
+Once the bank is at least about 1.5% of the screen height, a round shovel button appears in the bottom-right corner. Tap it and the bank sinks and fades away in about a second. The flakes keep falling, and the bank starts building up again from nothing. The button hides itself while there is nothing to clear.
 
 | Option | Default | Description |
 |---|---|---|
 | `shovel` | `true` | `false` hides the shovel. An object such as `{ bottom: 16, right: 56 }` moves it (pixels from the bottom and right edges). |
 
-To get rid of the snow layer for good, turn snow off with `snow: false`.
-
-The shovel reaches into Ambient Overlay Card's internal snow counter. If a future version of that card renames it, the shovel stops working, but nothing else breaks.
+To get rid of the snow for good, turn it off with `snow: false`.
 
 To show Christmas only at certain times, use Home Assistant's own tools, e.g. a [conditional card](https://www.home-assistant.io/dashboards/conditional/) around `christmas-card` that checks an `input_boolean`.
 

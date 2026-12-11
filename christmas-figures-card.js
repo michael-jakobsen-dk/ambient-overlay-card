@@ -1,5 +1,6 @@
 // christmas-figures-card: a large Christmas figure crosses the screen at random intervals.
 // Calm companion to halloween-figures-card, same engine, softer defaults.
+// Mounted on document.body; ground figures walk on the snow bank of christmas-card (--christmas-snow-height).
 // Companion to ambient-overlay-card by misterm2310 (https://github.com/misterm2310/ambient-overlay-card).
 // Options: min_interval s (240), max_interval s (540), size px (450, longest side, capped at 80vh),
 //          speed_factor (0.35 = about a third of the speed of halloween-bats-card; each figure scales it by
@@ -223,10 +224,13 @@ const FIGURES = {
 const CSS = `
   .wrap { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
           pointer-events: none; overflow: hidden;
-          /* Above the snow layer of ambient-overlay-card (z-index 2147483646), so the figures
-             walk in front of the snow that builds up along the bottom edge. */
-          z-index: 2147483647; }
+          /* The host sits on document.body, so this competes with other body-level layers. Above the
+             snow of christmas-card (2147483645), below its shovel (2147483647). */
+          z-index: 2147483646; }
   .fig { position: absolute; left: 0; will-change: transform; }
+  /* Ground figures walk on top of the snow bank of christmas-card (var unset: on the screen edge).
+     The 22px lets the feet sink into the snow; the figure drawings have a little air under the feet. */
+  .fig.ground { bottom: max(0px, calc(var(--christmas-snow-height, 0px) - 22px)); transition: bottom 1s linear; }
   .flip, .flip svg { width: 100%; height: 100%; display: block; overflow: visible; }
   svg * { transform-box: view-box; }
 
@@ -285,10 +289,16 @@ class ChristmasFiguresCard extends HTMLElement {
 
   getCardSize() { return 0; }
 
+  // The figures live on a host on document.body with its own shadow root. Inside the dashboard, the card sits in
+  // stacking contexts that would put its z-index below the body-level layers of the snow.
   connectedCallback() {
-    if (!this.shadowRoot) {
-      this.attachShadow({ mode: "open" });
-      this.shadowRoot.innerHTML = `<style>${CSS}</style><div class="wrap" aria-hidden="true"></div>`;
+    if (!this._host) {
+      const host = document.createElement("div");
+      host.setAttribute("data-christmas-figures", "");
+      host.attachShadow({ mode: "open" }).innerHTML = `<style>${CSS}</style><div class="wrap" aria-hidden="true"></div>`;
+      document.body.appendChild(host);
+      this._host = host;
+      this._wrap = host.shadowRoot.querySelector(".wrap");
     }
     this._schedule(this._config.first_delay);
   }
@@ -297,6 +307,8 @@ class ChristmasFiguresCard extends HTMLElement {
     clearTimeout(this._timer);
     this._timer = null;
     for (const anim of [...this._anims]) anim.cancel();
+    this._host?.remove();
+    this._host = this._wrap = null;
   }
 
   _schedule(delay) {
@@ -343,11 +355,11 @@ class ChristmasFiguresCard extends HTMLElement {
     el.style.width = `${w}px`;
     el.style.height = `${h}px`;
     el.style.opacity = c.opacity;
-    if (fig.ground) el.style.bottom = "0";
+    if (fig.ground) el.classList.add("ground");
     else el.style.top = `${3 + Math.random() * Math.max(0, (fig.maxTop || 92) - (100 * h) / vh)}vh`;
     el.innerHTML = `<div class="flip" style="transform:scaleX(${ltr ? 1 : -1})">
       <svg viewBox="0 0 ${vbW} ${vbH}" xmlns="http://www.w3.org/2000/svg">${typeof fig.svg === "function" ? fig.svg() : fig.svg}</svg></div>`;
-    this.shadowRoot.querySelector(".wrap").appendChild(el);
+    this._wrap.appendChild(el);
 
     // Bats cross (100vw + 180px) in ~18 s on average; figures move at speed_factor of that.
     const batSpeed = (vw + 180) / 18;
