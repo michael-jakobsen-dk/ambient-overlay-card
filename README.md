@@ -555,7 +555,7 @@ shovel: false
 | Part | Runs | Default options |
 |---|---|---|
 | `figures` | `christmas-figures-card` | the card's own defaults |
-| `snow` | `christmas-card` itself (no other card needed) | `flakes: 45`, `max_height: 10`, `build_minutes: 30` |
+| `snow` | `christmas-card` itself (no other card needed) | `flakes: 45`, `max_height: 10`, `build_minutes: 30`, `snowman: true`, `igloo: true` |
 | `santa` | `ambient-overlay-card` with `event: santa` | `count_preset: low`, `opacity_preset: medium` |
 | `night_sky` | `ambient-overlay-card` with `event: night_sky` | `count_preset: low`, `opacity_preset: low` |
 
@@ -574,12 +574,14 @@ The `event` of the two Ambient Overlay Card parts (`santa`, `night_sky`) is fixe
 | `flakes` | `45` | Number of falling flakes. |
 | `max_height` | `10` | Full height of the snow bank, in % of the screen height. |
 | `build_minutes` | `30` | Minutes the bank takes to grow from nothing to full height. |
+| `snowman` | `true` | When the bank is full, a snowman glides in from the left and settles on the snow. `false` leaves it out. |
+| `igloo` | `true` | When the bank is full, an igloo glides in from the right, with someone in a fur parka warming their hands at a crackling campfire. `false` leaves it out. |
 
 > 💡 On a dashboard with controls at the bottom, the bank can cover them. It uses `pointer-events: none`, so taps still go through. Lower `max_height` if it is in the way.
 
 ### 🪏 The snow shovel
 
-Once the bank is at least about 1.5% of the screen height, a round shovel button appears in the bottom-right corner. Tap it and the bank sinks and fades away in about a second. The flakes keep falling, and the bank starts building up again from nothing. The button hides itself while there is nothing to clear.
+Once the bank is at least about 1.5% of the screen height, a round shovel button appears in the bottom-right corner. Tap it and the bank sinks and fades away in about a second, taking the snowman and the igloo with it; they move in again once the bank is full. The flakes keep falling, and the bank starts building up again from nothing. The button hides itself while there is nothing to clear.
 
 | Option | Default | Description |
 |---|---|---|
