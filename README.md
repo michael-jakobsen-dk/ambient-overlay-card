@@ -5,6 +5,9 @@
 > * 🎃 **A one-line Halloween theme**: `type: custom:halloween-card` brings 🦇 bats,
 >   💀👻🧟🎃🧙🐈‍⬛🧛 random Halloween figures, 🕷️ crawling spiders and spider swarms, 🕸️ a spider web,
 >   🍂 autumn leaves and 🌙 a night sky. See [Halloween add-ons](#-halloween-add-ons).
+> * 🎄 **A one-line Christmas theme**: `type: custom:christmas-card` brings calm 🦌🧝🧑‍🎄⛄🍪👼🎁 Christmas figures
+>   (reindeer, elf, nisse, snowman, gingerbread man, angel and hopping presents), ❄️ snow, 🎅 Santa's sleigh
+>   and a 🌙 night sky. See [Christmas add-ons](#-christmas-add-ons).
 > * 🇬🇧 **English everywhere**: editor UI, code comments and README (the original is in German).
 >   The card's behaviour and options are unchanged.
 >
@@ -72,7 +75,7 @@ A custom Lovelace card for Home Assistant that lays dynamic animations over your
 5. Click **Add**, open the repository and click **Download**.
 6. Reload your dashboard (`Ctrl` + `F5`).
 
-HACS registers `ambient-overlay-card.js` as a dashboard resource automatically. To use the Halloween add-ons from this fork as well, see [Installing the Halloween add-ons](#installing-the-halloween-add-ons).
+HACS registers `ambient-overlay-card.js` as a dashboard resource automatically. To use the Halloween or Christmas add-ons from this fork as well, see [Installing the Halloween add-ons](#installing-the-halloween-add-ons) and [Installing the Christmas add-ons](#installing-the-christmas-add-ons).
 
 ---
 
@@ -515,6 +518,126 @@ cards:
 
 ---
 
+## 🎄 Christmas add-ons
+
+Added in this fork: two Lovelace cards that put your dashboard into a calm, cosy Christmas mood. Together they bring:
+
+* 🦌🧝🧑‍🎄⛄🍪👼 **Christmas figures** (reindeer, elf, nisse, snowman, gingerbread man, angel) that stroll, glide or float past every few minutes. They are slow and soft on purpose
+* 🎁 **Hopping presents**: now and then a small group of wrapped parcels (2 up to `max_presents`) hops across the bottom of the screen
+* ❄️ **Snow**, 🎅 **Santa's sleigh** and a 🌙 **night sky** with shooting stars (from Ambient Overlay Card)
+
+![The Christmas figures](https://raw.githubusercontent.com/michael-jakobsen-dk/ambient-overlay-card/main/images/christmas-figures.png)
+
+### `christmas-card`: the whole theme in one card
+
+```yaml
+type: custom:christmas-card
+```
+
+That one line gives you everything: the Christmas figures and presents, plus snow, Santa's sleigh and the night sky from Ambient Overlay Card. When Christmas is over, delete the card.
+
+Every part is on by default. Set a part to `false` to turn it off, or give it an object to change its options. The options are the same as on the individual cards described below.
+
+```yaml
+type: custom:christmas-card
+figures:
+  min_interval: 180
+  figures: [reindeer, elf, snowman, presents]
+snow:
+  count_preset: medium
+santa: false
+shovel: false
+```
+
+| Part | Runs | Default options |
+|---|---|---|
+| `figures` | `christmas-figures-card` | the card's own defaults |
+| `snow` | `ambient-overlay-card` with `event: snow` | `count_preset: low`, `opacity_preset: medium` |
+| `santa` | `ambient-overlay-card` with `event: santa` | `count_preset: low`, `opacity_preset: medium` |
+| `night_sky` | `ambient-overlay-card` with `event: night_sky` | `count_preset: low`, `opacity_preset: low` |
+
+The `event` of the three Ambient Overlay Card parts is fixed; all their other options can be changed. `christmas-card` needs the other two cards loaded as resources (see [Installing the Christmas add-ons](#installing-the-christmas-add-ons)). If one is missing, that part is skipped and a warning is logged in the browser console.
+
+> 💡 **About the snow:** the `snow` effect builds up a white layer along the bottom edge. It grows a little every 15 seconds and reaches its full height (18% of the screen height) after about 25 minutes. On a dashboard with controls at the bottom, that layer can cover them (clicks still go through). The Christmas figures are drawn in front of the snow, so they never get buried in it.
+
+### 🪏 The snow shovel
+
+Once some snow has settled, a round shovel button appears in the bottom-right corner. Tap it to clear the snow layer. The snow keeps falling, and the layer starts building up again from nothing. The button hides itself while there is nothing to clear.
+
+| Option | Default | Description |
+|---|---|---|
+| `shovel` | `true` | `false` hides the shovel. An object such as `{ bottom: 16, right: 56 }` moves it (pixels from the bottom and right edges). |
+
+To get rid of the snow layer for good, turn snow off with `snow: false`.
+
+The shovel reaches into Ambient Overlay Card's internal snow counter. If a future version of that card renames it, the shovel stops working, but nothing else breaks.
+
+To show Christmas only at certain times, use Home Assistant's own tools, e.g. a [conditional card](https://www.home-assistant.io/dashboards/conditional/) around `christmas-card` that checks an `input_boolean`.
+
+### `christmas-figures-card`
+
+Every few minutes a Christmas figure walks, glides, hops or floats across the screen. The wait and the choice of figure are both random, and the same figure never comes twice in a row. Each figure picks a random direction. Walkers stay on the bottom edge; the angel floats in the upper part of the screen. Compared with the Halloween figures, the defaults are slower, smaller and rarer, and the glows are soft and warm.
+
+Figures: `reindeer`, `elf`, `nisse`, `snowman`, `gingerbread`, `angel` and `presents`.
+
+The reindeer has a softly glowing red nose. The elf carries a present, and the nisse (the Scandinavian Christmas gnome) a bowl of rice porridge. The snowman has no legs and simply glides along. `presents` sends a group of 2 up to `max_presents` (default 6) small wrapped parcels hopping across the ground. Each parcel has its own size, colour, speed and direction, and they start a few seconds apart.
+
+```yaml
+type: custom:christmas-figures-card
+min_interval: 240   # seconds between figures (random between min and max)
+max_interval: 540
+size: 450           # px along the longest side, capped at 80% of the screen height
+speed_factor: 0.35  # overall speed; higher = faster
+opacity: 0.95
+present_size: 110   # px, one parcel in the group
+max_presents: 6     # a group has 2..max_presents parcels
+figures: [reindeer, elf, nisse, snowman, gingerbread, angel, presents]
+# first_delay: 5    # optional, for testing: first figure after 5 s
+```
+
+| Option | Default | Description |
+|---|---|---|
+| `min_interval` / `max_interval` | `240` / `540` | Seconds between two figures (random in between) |
+| `size` | `450` | Size in px along the longest side of the reindeer, capped at 80% of the screen height. The smaller figures are drawn at a fraction of this (elf 75%, nisse 80%, snowman 85%, gingerbread man 65%, angel 80%) |
+| `speed_factor` | `0.35` | Overall speed (`0.35` = about a third of the average speed of `halloween-bats-card` with its default settings) |
+| `opacity` | `0.95` | Overall opacity |
+| `present_size` | `110` | Size in px of the parcels in a group (each one is 70–100% of this) |
+| `max_presents` | `6` | Maximum number of parcels in a group (a group has at least 2) |
+| `figures` | all | Which figures may appear |
+| `first_delay` | – | Seconds until the first figure (for testing). Without it, the first figure also waits a random interval |
+
+Each figure also has its own base speed, which is multiplied by a random factor between 0.7 and 1.4 on every crossing:
+
+| Figure | Base speed |
+|---|---|
+| 🦌 reindeer | 1.0 (fastest) |
+| 🎁 presents | 1.0 |
+| 🍪 gingerbread man | 0.9 |
+| 🧝 elf | 0.8 |
+| 👼 angel | 0.7 |
+| ⛄ snowman | 0.6 |
+| 🧑‍🎄 nisse | 0.6 (slowest) |
+
+The colours are chosen to read well on both dark and light themes: the figures have a thin outline, and their glow is a soft gold or warm white.
+
+### Installing the Christmas add-ons
+
+**With HACS:** if you installed this fork through HACS (see [Installation](#-installation)), the files are already on your system. HACS only registers the main card as a resource automatically. Add the other two yourself:
+
+1. Go to **Settings → Dashboards → ⋮ → Resources → Add resource**.
+2. Add each of these as **JavaScript module**:
+   * `/hacsfiles/ambient-overlay-card/christmas-figures-card.js`
+   * `/hacsfiles/ambient-overlay-card/christmas-card.js`
+3. Reload the browser (clear the cache if the cards do not show up).
+
+> 💡 As with the Halloween add-ons, HACS does not bump the version tag of resources you added yourself. After updating the fork, add or bump a version on these URLs (e.g. `...christmas-figures-card.js?v=2`).
+
+**Without HACS:** copy `christmas-figures-card.js` and `christmas-card.js` (plus `ambient-overlay-card.js`) to `/config/www/`. Then add them as resources with URLs like `/local/christmas-card.js` (type **JavaScript module**).
+
+Both Christmas cards take up no space on the dashboard, and their overlays use `pointer-events: none`, so everything underneath stays fully usable.
+
+---
+
 ## 📄 License
 
-MIT, as declared by the original author [misterm2310](https://github.com/misterm2310). The Halloween add-ons in this fork are released under the same licence.
+MIT, as declared by the original author [misterm2310](https://github.com/misterm2310). The Halloween and Christmas add-ons in this fork are released under the same licence.
