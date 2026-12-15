@@ -6,10 +6,20 @@
 >   💀👻🧟🎃🧙🐈‍⬛🧛 random Halloween figures, 🕷️ crawling spiders and spider swarms, 🕸️ a spider web,
 >   🍂 autumn leaves and 🌙 a night sky. See [Halloween add-ons](#-halloween-add-ons).
 > * 🎄 **A one-line Christmas theme**: `type: custom:christmas-card` brings calm 🦌🧝🧑‍🎄⛄🍪👼🎁 Christmas figures
->   (reindeer, elf, nisse, snowman, gingerbread man, angel and hopping presents), ❄️ snow
->   and 🎅 Santa's sleigh. See [Christmas add-ons](#-christmas-add-ons).
+>   (reindeer, elf, nisse, snowman, gingerbread man, angel and hopping presents), ❄️ snow with
+>   🐧🐻‍❄️🎄🏡🦊 scenes that move in on it, and 🎅 Santa's sleigh. See [Christmas add-ons](#-christmas-add-ons).
 > * 🇬🇧 **English everywhere**: editor UI, code comments and README (the original is in German).
 >   The card's behaviour and options are unchanged.
+>
+> **Christmas**
+>
+> ![The Christmas theme: Santa's sleigh, penguins, a reindeer and a log cabin in the snow](https://raw.githubusercontent.com/michael-jakobsen-dk/ambient-overlay-card/main/images/christmas-theme.png)
+>
+> ![The eight scenes that can move in on the snow](https://raw.githubusercontent.com/michael-jakobsen-dk/ambient-overlay-card/main/images/christmas-scenes.png)
+>
+> ![The Christmas figures](https://raw.githubusercontent.com/michael-jakobsen-dk/ambient-overlay-card/main/images/christmas-figures.png)
+>
+> **Halloween**
 >
 > ![The Halloween figures](https://raw.githubusercontent.com/michael-jakobsen-dk/ambient-overlay-card/main/images/halloween-figures.png)
 >
@@ -528,6 +538,8 @@ Added in this fork: two Lovelace cards that put your dashboard into a calm, cosy
 * 🏡 **Scenes in the snow**: when the bank has settled, two random scenes move in on it (snowman, igloo, penguins, polar bears, Christmas tree, log cabin, sleeping fox, ice-fishing nisse)
 * 🎅 **Santa's sleigh**, pulled by three reindeer with Rudolph in front, flies past every few minutes
 
+![The Christmas theme: Santa's sleigh, penguins, a reindeer and a log cabin in the snow](https://raw.githubusercontent.com/michael-jakobsen-dk/ambient-overlay-card/main/images/christmas-theme.png)
+
 ![The Christmas figures](https://raw.githubusercontent.com/michael-jakobsen-dk/ambient-overlay-card/main/images/christmas-figures.png)
 
 ### `christmas-card`: the whole theme in one card
@@ -580,7 +592,7 @@ shovel: false
 
 #### Scenes
 
-![The scenes in the snow, and Santa](https://raw.githubusercontent.com/michael-jakobsen-dk/ambient-overlay-card/main/images/christmas-scenes.png)
+![The eight scenes that can move in on the snow](https://raw.githubusercontent.com/michael-jakobsen-dk/ambient-overlay-card/main/images/christmas-scenes.png)
 
 When the bank is full, two random scenes glide in, one from each side, and settle on the snow (one on a portrait screen). After you clear the snow, others move in next time. Choose from `snowman`, `igloo`, `penguins`, `polar_bears`, `tree`, `cabin`, `fox` and `ice_fishing`.
 
@@ -606,7 +618,7 @@ To show Christmas only at certain times, use Home Assistant's own tools, e.g. a 
 
 Every few minutes a Christmas figure walks, glides, hops or floats across the screen. The wait and the choice of figure are both random, and the same figure never comes twice in a row. Each figure picks a random direction. Walkers stay on the bottom edge; the angel floats in the upper part of the screen. Compared with the Halloween figures, the defaults are slower, smaller and rarer, and the glows are soft and warm.
 
-Figures: `reindeer`, `elf`, `nisse`, `snowman`, `gingerbread`, `angel` and `presents`.
+Figures: `reindeer`, `elf`, `nisse`, `snowman`, `gingerbread`, `angel`, `presents` and `santa`. Santa is not in the default list, because `christmas-card` runs him on a schedule of his own; add `santa` to `figures` to see him when you use this card alone.
 
 The reindeer has a softly glowing red nose. The elf carries a present, and the nisse (the Scandinavian Christmas gnome) a bowl of rice porridge. The snowman has no legs and simply glides along. `presents` sends a group of 2 up to `max_presents` (default 6) small wrapped parcels hopping across the ground. Each parcel has its own size, colour, speed and direction, and they start a few seconds apart.
 
@@ -619,26 +631,27 @@ speed_factor: 0.35  # overall speed; higher = faster
 opacity: 0.95
 present_size: 110   # px, one parcel in the group
 max_presents: 6     # a group has 2..max_presents parcels
-figures: [reindeer, elf, nisse, snowman, gingerbread, angel, presents]
+figures: [reindeer, elf, nisse, snowman, gingerbread, angel, presents]   # santa can be added
 # first_delay: 5    # optional, for testing: first figure after 5 s
 ```
 
 | Option | Default | Description |
 |---|---|---|
 | `min_interval` / `max_interval` | `240` / `540` | Seconds between two figures (random in between) |
-| `size` | `450` | Size in px along the longest side of the reindeer, capped at 80% of the screen height. The smaller figures are drawn at a fraction of this (elf 75%, nisse 80%, snowman 85%, gingerbread man 65%, angel 80%) |
+| `size` | `450` | Size in px along the longest side of the reindeer, capped at 80% of the screen height. The smaller figures are drawn at a fraction of this (elf 75%, nisse 80%, snowman 85%, gingerbread man 65%, angel 80%); Santa's sleigh is 125% |
 | `speed_factor` | `0.35` | Overall speed (`0.35` = about a third of the average speed of `halloween-bats-card` with its default settings) |
 | `opacity` | `0.95` | Overall opacity |
 | `present_size` | `110` | Size in px of the parcels in a group (each one is 70–100% of this) |
 | `max_presents` | `6` | Maximum number of parcels in a group (a group has at least 2) |
-| `figures` | all | Which figures may appear |
+| `figures` | all but `santa` | Which figures may appear |
 | `first_delay` | – | Seconds until the first figure (for testing). Without it, the first figure also waits a random interval |
 
 Each figure also has its own base speed, which is multiplied by a random factor between 0.7 and 1.4 on every crossing:
 
 | Figure | Base speed |
 |---|---|
-| 🦌 reindeer | 1.0 (fastest) |
+| 🎅 santa | 1.6 (fastest) |
+| 🦌 reindeer | 1.0 |
 | 🎁 presents | 1.0 |
 | 🍪 gingerbread man | 0.9 |
 | 🧝 elf | 0.8 |
