@@ -5,7 +5,7 @@
 // Options: min_interval s (240), max_interval s (540), size px (450, longest side, capped at 80vh),
 //          speed_factor (0.35 = about a third of the speed of halloween-bats-card; each figure scales it by
 //          its own speed, then by a random 0.7–1.4), opacity (0.95),
-//          figures (list, default all), first_delay s (optional, for testing),
+//          figures (list, default all but santa, who flies on his own schedule in christmas-card), first_delay s (optional, for testing),
 //          present_size px (110, one parcel of the swarm), max_presents (6, swarm is 2..max).
 const OUT = "#5a3d2e";
 const CREAM = "#fff6e6";
@@ -41,7 +41,61 @@ const parcelSvg = () => {
       </g>`;
 };
 
+// One flying reindeer, facing right. The lead one is Rudolph.
+const flyingDeer = (x, delay, lead) => `
+        <g transform="translate(${x},22)"><g class="gallop" style="transform-origin:26px 28px;animation-delay:${delay}s">
+          <path d="M16,33 L9,42 L1,44 M36,33 L45,42 L53,42" stroke="#7d5232" stroke-width="3.4" fill="none"/>
+          <path d="M11,25 Q4,23 4,17 Q10,18 13,23 Z" fill="${CREAM}" stroke="${OUT}" stroke-width="0.9"/>
+          <ellipse cx="26" cy="28" rx="17" ry="8.5" fill="#a8734a" stroke="${OUT}" stroke-width="1.2"/>
+          <ellipse cx="26" cy="33" rx="11" ry="3" fill="#e8d3b0" opacity="0.8"/>
+          <path d="M14,32 L5,38 L-3,36 M38,32 L50,36 L57,32" stroke="#a8734a" stroke-width="3.8" fill="none"/>
+          <path d="M34,23 L43,8 L51,12 L43,30 Z" fill="#a8734a" stroke="${OUT}" stroke-width="1.1"/>
+          <g stroke="#8a6a3f" stroke-width="1.9" fill="none">
+            <path d="M49,4 Q50,-4 54,-9 M50.5,-2 L55,-3 M52,-6 L57,-8"/><path d="M46,4 Q42,-3 44,-10 M43.4,-2 L38,-4 M43.4,-6 L39,-9"/>
+          </g>
+          <path d="M45,7 L39,2 L48,3 Z" fill="#7d5232" stroke="${OUT}" stroke-width="0.8"/>
+          <ellipse cx="51" cy="9" rx="7.8" ry="5.4" transform="rotate(18 51 9)" fill="#a8734a" stroke="${OUT}" stroke-width="1.1"/>
+          <circle cx="52" cy="7.4" r="1.2" fill="#1d130d"/>
+          <path d="M37.5,18 L46,23.5" stroke="${RED}" stroke-width="2.6"/><circle cx="42.5" cy="23.5" r="2" fill="${GOLD}" stroke="${OUT}" stroke-width="0.6"/>
+          ${lead ? `<circle class="nose-glow" cx="58.5" cy="11.5" r="8" fill="#ff4b3a" opacity="0.4"/><circle class="nose" cx="58.5" cy="11.5" r="2.9" fill="#ff3b30"/>`
+                 : `<circle cx="58" cy="11.5" r="1.8" fill="#2c2018"/>`}
+        </g></g>`;
+
 const FIGURES = {
+  // Not part of the default list: christmas-card runs him in a card of his own.
+  santa: {
+    speed: 1.6, scale: 1.25, maxTop: 34,
+    vb: [304, 92], ground: false,
+    svg: `
+      <g class="float" style="transform-origin:150px 46px" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M82,42 Q104,48 156,43 L208,43 L262,43" fill="none" stroke="#7d1f19" stroke-width="1.5"/>
+        ${flyingDeer(112, 0)}${flyingDeer(166, -0.25)}${flyingDeer(220, -0.5, true)}
+        <path d="M30,74 L28,84 M68,74 L70,84" stroke="#b98a30" stroke-width="3"/>
+        <path d="M10,84 L86,84 Q102,84 102,71 Q100,64 94,68" fill="none" stroke="${GOLD}" stroke-width="3.6"/>
+        <rect x="15" y="22" width="13" height="26" rx="1.4" fill="${GREEN}" stroke="#1b5a31" stroke-width="1.1" transform="rotate(-9 21 35)"/>
+        <path d="M20,23 L24,48" stroke="${GOLD}" stroke-width="2.4"/>
+        <rect x="27" y="16" width="14" height="16" rx="1.4" fill="#3b6ea8" stroke="#23466f" stroke-width="1.1" transform="rotate(8 34 24)"/>
+        <path d="M35,16 L33,32" stroke="${CREAM}" stroke-width="2.2"/><path d="M35,16 C30,9 27,14 35,16 C40,9 43,14 35,16" fill="${CREAM}" stroke="#23466f" stroke-width="0.7"/>
+        <path d="M14,58 Q12,32 28,28 Q44,32 44,58 Z" fill="#9b6b43" stroke="${OUT}" stroke-width="1.3"/>
+        <path d="M20,38 Q28,42 37,37" fill="none" stroke="#6b4226" stroke-width="1.4"/>
+        <g class="wave" style="transform-origin:49px 40px">
+          <path d="M49,40 L38,24" stroke="${RED}" stroke-width="7" fill="none"/><path d="M39.6,26.4 L37.4,23" stroke="${CREAM}" stroke-width="7.4"/><circle cx="35.4" cy="19.6" r="3.6" fill="#2c2c34"/>
+        </g>
+        <path d="M43,58 Q41,33 57,32 Q73,34 72,58 Z" fill="${RED}" stroke="#7d1f19" stroke-width="1.3"/>
+        <path d="M59,34 L60,58" stroke="${CREAM}" stroke-width="3.6"/>
+        <circle cx="58" cy="22" r="8.6" fill="${SKIN}" stroke="#b98a63" stroke-width="1"/>
+        <path d="M49.5,23 Q48,40 60,42 Q71,40 66.8,23 Q63,28 59,26.6 Q54,28 49.5,23 Z" fill="#fff" stroke="#c9c4b8" stroke-width="1"/>
+        <circle cx="61.5" cy="24" r="2" fill="#e8a595"/><path d="M57,27.4 Q61.5,25 66,27.4" stroke="#fff" stroke-width="2.6" fill="none"/>
+        <circle cx="58.6" cy="20" r="1.1" fill="#2b1b12"/><circle cx="64" cy="20" r="1.1" fill="#2b1b12"/>
+        <path d="M49.6,16 Q50,3 36,5 Q31,7 34,10 Q42,9 43,18 Z" fill="${RED}" stroke="#7d1f19" stroke-width="1.1"/>
+        <path d="M49,15 Q56,2 44,3 Q62,0 66.6,15 Z" fill="${RED}" stroke="#7d1f19" stroke-width="1.1"/>
+        <path d="M48.6,16 Q58,12 67.6,16" stroke="${CREAM}" stroke-width="4.6" fill="none"/><circle cx="33.6" cy="8.6" r="3.4" fill="${CREAM}" stroke="#c9c4b8" stroke-width="0.7"/>
+        <path d="M66,41 L79,43" stroke="${RED}" stroke-width="6.6" fill="none"/><path d="M76.6,42.6 L78.4,42.9" stroke="${CREAM}" stroke-width="7.2"/><circle cx="82" cy="43" r="3.4" fill="#2c2c34"/>
+        <path d="M10,48 Q4,46 6,36 Q12,28 16,42 L21,54 L70,54 Q74,42 85,42 Q95,44 93,54 Q89,72 73,74 L27,74 Q12,72 10,48 Z" fill="${RED}" stroke="${GOLD}" stroke-width="2.2"/>
+        <path d="M22,64 Q34,58 44,64 Q56,70 70,62" fill="none" stroke="${GOLD}" stroke-width="1.6"/>
+      </g>`,
+  },
+
   reindeer: {
     speed: 1.0,
     vb: [120, 100], ground: true,
@@ -244,6 +298,8 @@ const CSS = `
   .float { animation: float 4s ease-in-out infinite alternate; }
   .wing  { animation: flap 3s ease-in-out infinite alternate; }
   .skip  { animation: skip 1.6s cubic-bezier(.3,0,.7,1) infinite; }
+  .gallop { animation: gallop 0.8s ease-in-out infinite alternate; }
+  .wave  { animation: wave 1.1s ease-in-out infinite alternate; }
   .nose, .nose-glow, .halo { animation: glow 2.6s ease-in-out infinite alternate; }
 
   .reindeer .leg-a, .reindeer .leg-b { animation-duration: 1.6s; }
@@ -251,7 +307,7 @@ const CSS = `
   .nisse .leg-a, .nisse .leg-b, .nisse .arm-a { animation-duration: 2.2s; }
   .nisse .leg-a, .nisse .leg-b { animation-name: swing-s; }
 
-  .reindeer svg, .elf svg, .nisse svg, .gingerbread svg { filter: drop-shadow(0 0 8px rgba(255, 200, 120, 0.45)); }
+  .santa svg, .reindeer svg, .elf svg, .nisse svg, .gingerbread svg { filter: drop-shadow(0 0 8px rgba(255, 200, 120, 0.45)); }
   .snowman svg { filter: drop-shadow(0 0 10px rgba(255, 245, 220, 0.6)); }
   .angel svg { filter: drop-shadow(0 0 16px rgba(255, 215, 120, 0.75)); }
   .presents svg { filter: drop-shadow(0 0 6px rgba(255, 200, 120, 0.45)); }
@@ -262,6 +318,8 @@ const CSS = `
   @keyframes sway    { from { transform: rotate(-2.5deg); } to { transform: rotate(2.5deg); } }
   @keyframes glide   { from { transform: translateY(0) rotate(-2deg); } to { transform: translateY(-2px) rotate(2deg); } }
   @keyframes float   { from { transform: translateY(-5px) rotate(-2deg); } to { transform: translateY(5px) rotate(2deg); } }
+  @keyframes gallop  { from { transform: translateY(1.5px) rotate(2deg); } to { transform: translateY(-2.5px) rotate(-4deg); } }
+  @keyframes wave    { from { transform: rotate(-14deg); } to { transform: rotate(12deg); } }
   @keyframes flap    { from { transform: rotate(-4deg) scaleX(0.96); } to { transform: rotate(3deg) scaleX(1); } }
   @keyframes skip    { 0%, 100% { transform: translateY(0) rotate(0) scale(1.04, 0.94); }
                        50% { transform: translateY(-16px) rotate(6deg) scale(0.98, 1.03); } }
@@ -278,7 +336,7 @@ class ChristmasFiguresCard extends HTMLElement {
     this._config = {
       min_interval: 240, max_interval: 540, size: 450, speed_factor: 0.35, opacity: 0.95,
       present_size: 110, max_presents: 6,
-      figures: Object.keys(FIGURES), first_delay: null,
+      figures: Object.keys(FIGURES).filter((f) => f !== "santa"), first_delay: null,
       ...config,
     };
     this._figures = this._config.figures.filter((f) => FIGURES[f]);

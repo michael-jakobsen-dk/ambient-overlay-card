@@ -6,8 +6,8 @@
 >   💀👻🧟🎃🧙🐈‍⬛🧛 random Halloween figures, 🕷️ crawling spiders and spider swarms, 🕸️ a spider web,
 >   🍂 autumn leaves and 🌙 a night sky. See [Halloween add-ons](#-halloween-add-ons).
 > * 🎄 **A one-line Christmas theme**: `type: custom:christmas-card` brings calm 🦌🧝🧑‍🎄⛄🍪👼🎁 Christmas figures
->   (reindeer, elf, nisse, snowman, gingerbread man, angel and hopping presents), ❄️ snow, 🎅 Santa's sleigh
->   and a 🌙 night sky. See [Christmas add-ons](#-christmas-add-ons).
+>   (reindeer, elf, nisse, snowman, gingerbread man, angel and hopping presents), ❄️ snow
+>   and 🎅 Santa's sleigh. See [Christmas add-ons](#-christmas-add-ons).
 > * 🇬🇧 **English everywhere**: editor UI, code comments and README (the original is in German).
 >   The card's behaviour and options are unchanged.
 >
@@ -525,7 +525,8 @@ Added in this fork: two Lovelace cards that put your dashboard into a calm, cosy
 * 🦌🧝🧑‍🎄⛄🍪👼 **Christmas figures** (reindeer, elf, nisse, snowman, gingerbread man, angel) that stroll, glide or float past every few minutes. They are slow and soft on purpose
 * 🎁 **Hopping presents**: now and then a small group of wrapped parcels (2 up to `max_presents`) hops across the bottom of the screen
 * ❄️ **Snow**: soft falling flakes and a snow bank that slowly builds along the bottom edge (drawn by `christmas-card` itself). The ground figures walk on top of it
-* 🎅 **Santa's sleigh** and a 🌙 **night sky** with shooting stars (from Ambient Overlay Card)
+* 🏡 **Scenes in the snow**: when the bank has settled, two random scenes move in on it (snowman, igloo, penguins, polar bears, Christmas tree, log cabin, sleeping fox, ice-fishing nisse)
+* 🎅 **Santa's sleigh**, pulled by three reindeer with Rudolph in front, flies past every few minutes
 
 ![The Christmas figures](https://raw.githubusercontent.com/michael-jakobsen-dk/ambient-overlay-card/main/images/christmas-figures.png)
 
@@ -535,7 +536,7 @@ Added in this fork: two Lovelace cards that put your dashboard into a calm, cosy
 type: custom:christmas-card
 ```
 
-That one line gives you everything: the Christmas figures and presents, plus snow, and Santa's sleigh and the night sky from Ambient Overlay Card. When Christmas is over, delete the card.
+That one line gives you everything: the Christmas figures and presents, plus snow with its scenes, and Santa's sleigh. When Christmas is over, delete the card.
 
 Every part is on by default. Set a part to `false` to turn it off, or give it an object to change its options. The options are the same as on the individual cards described below.
 
@@ -548,6 +549,7 @@ snow:
   flakes: 60
   max_height: 12
   build_minutes: 20
+  scenes: [penguins, cabin, tree]
 santa: false
 shovel: false
 ```
@@ -555,15 +557,14 @@ shovel: false
 | Part | Runs | Default options |
 |---|---|---|
 | `figures` | `christmas-figures-card` | the card's own defaults |
-| `snow` | `christmas-card` itself (no other card needed) | `flakes: 45`, `max_height: 10`, `build_minutes: 30`, `snowman: true`, `igloo: true` |
-| `santa` | `ambient-overlay-card` with `event: santa` | `count_preset: low`, `opacity_preset: medium` |
-| `night_sky` | `ambient-overlay-card` with `event: night_sky` | `count_preset: low`, `opacity_preset: low` |
+| `snow` | `christmas-card` itself (no other card needed) | `flakes: 45`, `max_height: 10`, `build_minutes: 30`, `fps: 15`, all scenes |
+| `santa` | a second `christmas-figures-card` | `figures: [santa]`, `min_interval: 240`, `max_interval: 480` |
 
-The `event` of the two Ambient Overlay Card parts (`santa`, `night_sky`) is fixed; all their other options can be changed. `christmas-card` needs `christmas-figures-card` and `ambient-overlay-card` loaded as resources (see [Installing the Christmas add-ons](#installing-the-christmas-add-ons)). If one is missing, the parts that need it are skipped and a warning is logged in the browser console. The snow works without either.
+`christmas-card` needs `christmas-figures-card` loaded as a resource (see [Installing the Christmas add-ons](#installing-the-christmas-add-ons)); it no longer uses `ambient-overlay-card`. If it is missing, the figures and Santa are skipped and a warning is logged in the browser console. The snow works without it.
 
 ### ❄️ The snow
 
-`christmas-card` draws the snow itself, on a layer in front of the dashboard. Everything is pure CSS animation, so it is cheap enough to run all day on a wall tablet. `snow: false` turns it off.
+`christmas-card` draws the snow itself, on a layer in front of the dashboard. The flakes are drawn on one canvas at a low frame rate (`fps`), and the glints, campfire and scarf step along about 5 times a second, so it can run all day on a wall tablet. `snow: false` turns it off.
 
 * **Falling flakes:** soft round white flakes of different sizes, some slightly blurred, drifting slowly down with a gentle sideways sway.
 * **Snow bank:** a layered, hilly snow bank along the bottom edge, with bright white tops and blue-grey shading in the hollows. Its shape is random on every page load. It grows smoothly from nothing to its full height. It is opaque, so it also shows on a light theme.
@@ -574,14 +575,24 @@ The `event` of the two Ambient Overlay Card parts (`santa`, `night_sky`) is fixe
 | `flakes` | `45` | Number of falling flakes. |
 | `max_height` | `10` | Full height of the snow bank, in % of the screen height. |
 | `build_minutes` | `30` | Minutes the bank takes to grow from nothing to full height. |
-| `snowman` | `true` | When the bank is full, a snowman glides in from the left and settles on the snow. `false` leaves it out. |
-| `igloo` | `true` | When the bank is full, an igloo glides in from the right, with someone in a fur parka warming their hands at a crackling campfire. `false` leaves it out. |
+| `fps` | `15` | Frames per second for the flakes. Higher is smoother but uses more GPU and CPU. |
+| `scenes` | all | Which scenes may move in, as a list. `[]` for none. |
+
+#### Scenes
+
+![The scenes in the snow, and Santa](https://raw.githubusercontent.com/michael-jakobsen-dk/ambient-overlay-card/main/images/christmas-scenes.png)
+
+When the bank is full, two random scenes glide in, one from each side, and settle on the snow (one on a portrait screen). After you clear the snow, others move in next time. Choose from `snowman`, `igloo`, `penguins`, `polar_bears`, `tree`, `cabin`, `fox` and `ice_fishing`.
 
 > 💡 On a dashboard with controls at the bottom, the bank can cover them. It uses `pointer-events: none`, so taps still go through. Lower `max_height` if it is in the way.
 
+### 🪟 Frosted-glass themes
+
+Themes such as Frosted Glass blur the background behind every card, and the browser repeats that blur for every frame that moves. `christmas-card` therefore turns the card blur off in its own view while it is shown, and puts it back when it is removed. Set `frosted_cards: true` to keep the blur.
+
 ### 🪏 The snow shovel
 
-Once the bank is at least about 1.5% of the screen height, a round shovel button appears in the bottom-right corner. Tap it and the bank sinks and fades away in about a second, taking the snowman and the igloo with it; they move in again once the bank is full. The flakes keep falling, and the bank starts building up again from nothing. The button hides itself while there is nothing to clear.
+Once the bank is at least about 1.5% of the screen height, a round shovel button appears in the bottom-right corner. Tap it and the bank sinks and fades away in about a second, taking the scenes with it; new ones move in once the bank is full. The flakes keep falling, and the bank starts building up again from nothing. The button hides itself while there is nothing to clear.
 
 | Option | Default | Description |
 |---|---|---|
@@ -649,7 +660,7 @@ The colours are chosen to read well on both dark and light themes: the figures h
 
 > 💡 As with the Halloween add-ons, HACS does not bump the version tag of resources you added yourself. After updating the fork, add or bump a version on these URLs (e.g. `...christmas-figures-card.js?v=2`).
 
-**Without HACS:** copy `christmas-figures-card.js` and `christmas-card.js` (plus `ambient-overlay-card.js`) to `/config/www/`. Then add them as resources with URLs like `/local/christmas-card.js` (type **JavaScript module**).
+**Without HACS:** copy `christmas-figures-card.js` and `christmas-card.js` to `/config/www/`. Then add them as resources with URLs like `/local/christmas-card.js` (type **JavaScript module**).
 
 Both Christmas cards take up no space on the dashboard, and their overlays use `pointer-events: none`, so everything underneath stays fully usable.
 
